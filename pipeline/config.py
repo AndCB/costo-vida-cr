@@ -3,7 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = ROOT / ".env"
-RAW_DIR = ROOT / "data" / "raw"
+DATA_DIR = ROOT / "data"
+RAW_DIR = DATA_DIR / "raw"
 
 BASE_URL = "https://apim.bccr.fi.cr/SDDE/api/Bccr.GE.SDDE.Publico.Indicadores.API"
 
