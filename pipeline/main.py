@@ -29,7 +29,7 @@ def run():
     df = pd.concat(frames, ignore_index=True)
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    df.to_csv(RAW_DIR / "bccr_tipo_cambio.csv", index=False)
+    df.to_csv(RAW_DIR / "bccr_indicadores.csv", index=False)
 
     mensual = promedio_mensual(quitar_fines_de_semana(df))
     print(mensual.groupby("codigo").agg(

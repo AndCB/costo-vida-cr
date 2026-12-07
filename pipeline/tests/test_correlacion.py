@@ -86,6 +86,22 @@ class TestCorrelacion(unittest.TestCase):
 
         self.assertEqual(0, con.execute("SELECT COUNT(*) FROM correlacion").fetchone()[0])
 
+    def test_nombre_real_del_ipc_del_bccr_coincide(self):
+        # Nombre devuelto por el BCCR para el indicador 98404 (IPC nivel).
+        nombre_ipc = "Indice de Precios al Consumidor (IPC), (Junio 2026 = 100)"
+        con = df_a_db(pd.concat([
+            _serie(317, "Tipo cambio compra", VAR_TC),
+            _serie(98404, nombre_ipc, VAR_TC),
+        ], ignore_index=True))
+        _ejecutar_sql(con, SQL_VARIACIONES)
+        _ejecutar_sql(con, SQL_CORRELACION)
+
+        codigos_ipc = con.execute(
+            "SELECT DISTINCT codigo_ipc FROM correlacion ORDER BY codigo_ipc"
+        ).df()["codigo_ipc"].tolist()
+
+        self.assertEqual([98404], codigos_ipc)
+
 
 if __name__ == "__main__":
     unittest.main()

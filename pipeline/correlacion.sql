@@ -6,9 +6,11 @@
 -- t con la del IPC en el mes t + k. O sea, k = 0 es el mismo mes y k = 6 mira
 -- el IPC seis meses despues.
 --
--- El tipo de cambio y el IPC se identifican por el nombre del indicador porque
--- el pipeline todavia no trae el codigo del IPC en config.INDICADORES. Si el
--- nombre del indicador cambia, ajustar los ILIKE de "pares".
+-- El tipo de cambio y el IPC se identifican por el nombre del indicador para
+-- no depender de codigos fijos del BCCR. El IPC configurado (98404) se llama
+-- "Indice de Precios al Consumidor (IPC) ..." y el tipo de cambio 317/318 se
+-- llama "Tipo cambio compra/venta". Si esos nombres cambian, ajustar los ILIKE
+-- de "pares".
 CREATE OR REPLACE TABLE correlacion AS
 WITH series AS (
     SELECT DISTINCT codigo, indicador

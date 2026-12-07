@@ -12,6 +12,7 @@ BASE_URL = "https://apim.bccr.fi.cr/SDDE/api/Bccr.GE.SDDE.Publico.Indicadores.AP
 INDICADORES = {
     317: "compra",
     318: "venta",
+    98404: "ipc",  # Indice de Precios al Consumidor (IPC), nivel
 }
 
 FECHA_INICIO = "2015/01/01"                       # yyyy/mm/dd
