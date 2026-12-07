@@ -1,0 +1,271 @@
+<section class="space-y-8" aria-labelledby="titulo-estacionalidad">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-3xl">
+      <p class="font-display text-sm italic text-oro">Estacionalidad</p>
+      <h1
+        id="titulo-estacionalidad"
+        class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+      >
+        Patrones por mes del año
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-tenue">
+        Algunos meses tienden a repetir el mismo comportamiento año tras año. Estas vistas muestran
+        en qué meses suele subir o bajar el indicador y cómo ha sido cada año en particular.
+      </p>
+    </div>
+
+    <label class="campo-etiqueta w-full lg:w-64">
+      <span>Indicador</span>
+      <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+        @for (opcion of indicadores(); track opcion.codigo) {
+          <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (hayDatos()) {
+    <figure class="panel overflow-hidden" aria-labelledby="grafica-perfil">
+      <figcaption
+        class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+      >
+        <div>
+          <p class="font-display text-sm italic text-oro">Fig. 1</p>
+          <h2 id="grafica-perfil" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+            Perfil promedio de variación mensual
+          </h2>
+          <p class="text-sm text-tenue">{{ indicador()?.etiqueta }}</p>
+        </div>
+
+        <div class="flex flex-col items-start gap-2 sm:items-end">
+          <p class="text-xs text-tenue">Promedio histórico de cada mes del año</p>
+          <div class="flex flex-wrap gap-2">
+            <app-ficha titulo="Cómo leer esta gráfica">
+              <div class="space-y-3">
+                <p class="text-sm leading-relaxed text-tenue">
+                  Cada barra es la variación promedio que ha tenido ese mes a lo largo de los años.
+                  Si la barra apunta hacia arriba, ese mes tiende a subir; si apunta hacia abajo,
+                  tiende a bajar. La altura indica cuánto, en porcentaje.
+                </p>
+                <p class="text-sm leading-relaxed text-tenue">
+                  Úsala para anticipar presión estacional, no como una predicción exacta: un año
+                  atípico puede moverse distinto.
+                </p>
+              </div>
+            </app-ficha>
+
+            <app-ficha titulo="Ver los datos como tabla" variante="datos">
+              <div
+                class="tabla-scroll rounded-lg border border-borde"
+                tabindex="0"
+                role="region"
+                aria-label="Datos del perfil promedio por mes"
+              >
+                <table class="tabla">
+                  <caption class="sr-only">
+                    Variación promedio por mes de
+                    {{
+                      indicador()?.etiqueta
+                    }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mes</th>
+                      <th scope="col" class="num">Promedio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (fila of promedios(); track fila.mes) {
+                      <tr>
+                        <th scope="row">{{ nombreMes(fila.mes) }}</th>
+                        <td
+                          class="num"
+                          [class.text-sube]="fila.promedio_var_mensual_pct > 0"
+                          [class.text-baja]="fila.promedio_var_mensual_pct < 0"
+                        >
+                          {{ formatearPorcentaje(fila.promedio_var_mensual_pct) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </app-ficha>
+          </div>
+        </div>
+      </figcaption>
+
+      <div class="min-w-0 px-2 py-4 sm:px-4">
+        <apx-chart
+          [series]="perfilSeries()"
+          [chart]="perfilChart"
+          [xaxis]="perfilX"
+          [yaxis]="perfilY"
+          [tooltip]="perfilTooltip"
+          [plotOptions]="perfilPlot"
+          [dataLabels]="perfilDataLabels"
+          [grid]="perfilGrid"
+          [legend]="sinLeyenda"
+          [colors]="perfilColores()"
+          [noData]="noData"
+        />
+      </div>
+
+      <div class="border-t border-borde/80 bg-papel px-5 py-4 sm:px-6">
+        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-tenue">
+          <li class="flex items-center gap-2">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-verde"></span>
+            Verde: el mes tiende a subir
+          </li>
+          <li class="flex items-center gap-2">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-baja"></span>
+            Rojo: el mes tiende a bajar
+          </li>
+        </ul>
+      </div>
+    </figure>
+
+    <figure class="panel overflow-hidden" aria-labelledby="grafica-matriz">
+      <figcaption
+        class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+      >
+        <div>
+          <p class="font-display text-sm italic text-oro">Fig. 2</p>
+          <h2 id="grafica-matriz" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+            Matriz de variación por mes y año
+          </h2>
+          <p class="text-sm text-tenue">{{ indicador()?.etiqueta }}</p>
+        </div>
+
+        <div class="flex flex-col items-start gap-2 sm:items-end">
+          <p class="text-xs text-tenue">Filas: mes · Columnas: año · Última columna: promedio</p>
+          <div class="flex flex-wrap gap-2">
+            <app-ficha titulo="Cómo leer esta matriz">
+              <div class="space-y-2">
+                <p class="text-sm leading-relaxed text-tenue">
+                  Cada celda es la variación de un mes en un año concreto. El número dentro de la
+                  celda es el porcentaje: verde significa que subió, rojo que bajó y gris que se
+                  mantuvo casi igual. Si recorres una fila, ves si ese mes se comporta parecido
+                  todos los años; si recorres una columna, ves cómo fue ese año.
+                </p>
+                <p class="text-xs leading-relaxed text-tenue">
+                  Las celdas vacías indican que no existe una variación mensual calculable para ese
+                  mes.
+                </p>
+              </div>
+            </app-ficha>
+
+            <app-ficha titulo="Ver la matriz como tabla" variante="datos">
+              <p class="mb-2 text-xs leading-relaxed text-tenue min-[920px]:hidden">
+                Desliza la tabla hacia los lados para ver todos los años.
+              </p>
+              <div
+                class="tabla-scroll rounded-lg border border-borde"
+                tabindex="0"
+                role="region"
+                aria-label="Matriz de variación por mes y año"
+              >
+                <table class="tabla">
+                  <caption class="sr-only">
+                    Variación por mes y año de
+                    {{
+                      indicador()?.etiqueta
+                    }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mes</th>
+                      @for (columna of columnasCalor(); track columna) {
+                        <th scope="col" class="num">{{ columna }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (fila of filasTablaCalor(); track fila.mes) {
+                      <tr>
+                        <th scope="row">{{ fila.mes }}</th>
+                        @for (valor of fila.valores; track $index) {
+                          <td class="num">
+                            {{ valor === null ? '—' : formatearPorcentaje(valor) }}
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </app-ficha>
+          </div>
+        </div>
+      </figcaption>
+
+      <div class="border-b border-borde/80 bg-papel px-5 py-4 sm:px-6">
+        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-tenue">
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#34d399]"></span>Subió más de 2 %
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#6ee7b7]"></span>Subió entre 1 %
+            y 2 %
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#bbf7d0]"></span>Subió menos de 1
+            %
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#e2e8f0]"></span>Sin cambio
+            apreciable
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#fecaca]"></span>Bajó menos de 1
+            %
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#fca5a5]"></span>Bajó entre 1 % y
+            2 %
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="h-3 w-3 rounded-sm bg-[#f87171]"></span>Bajó más de 2 %
+          </li>
+        </ul>
+      </div>
+
+      @if (calorSeries().length > 0) {
+        <div
+          class="tabla-scroll px-2 py-4 sm:px-4"
+          tabindex="0"
+          role="region"
+          aria-label="Gráfica de matriz de variación por mes y año"
+        >
+          <div class="min-w-[680px] lg:min-w-0">
+            <apx-chart
+              [series]="calorSeries()"
+              [chart]="calorChart"
+              [xaxis]="calorX()"
+              [yaxis]="calorY"
+              [tooltip]="calorTooltip"
+              [plotOptions]="calorPlot"
+              [dataLabels]="calorDataLabels"
+              [legend]="sinLeyenda"
+              [noData]="noData"
+            />
+          </div>
+        </div>
+        <p class="px-5 pb-2 text-xs text-tenue lg:hidden">
+          Desliza la matriz hacia los lados para ver todos los años.
+        </p>
+      } @else {
+        <p class="px-5 py-12 text-center text-sm text-tenue sm:px-6">
+          No hay suficientes años para construir la matriz de este indicador.
+        </p>
+      }
+    </figure>
+  } @else {
+    <div class="panel px-5 py-12 text-center">
+      <p class="font-display text-lg font-semibold text-tinta">Sin datos de estacionalidad</p>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-tenue">
+        Elige otro indicador o vuelve a cargar la página cuando el pipeline haya generado los datos.
+      </p>
+    </div>
+  }
+</section>

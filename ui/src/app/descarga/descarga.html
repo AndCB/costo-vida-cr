@@ -1,0 +1,140 @@
+<section class="space-y-8" aria-labelledby="titulo-descarga">
+  <header class="max-w-3xl">
+    <p class="font-display text-sm italic text-oro">Descarga</p>
+    <h1
+      id="titulo-descarga"
+      class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+    >
+      Descargar datos en CSV
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-tenue">
+      Elige un conjunto de datos y descárgalo para usarlo en Excel, Google Sheets o tu propio
+      análisis. El archivo se genera en tu navegador: no se envía información a ningún servidor.
+    </p>
+  </header>
+
+  <div class="panel p-5 sm:p-6">
+    <div class="grid gap-4 md:grid-cols-2">
+      <label class="campo-etiqueta">
+        <span>Conjunto de datos</span>
+        <select class="campo" [value]="dataset()" (change)="cambiarDataset($event)">
+          @for (opcion of opcionesDataset; track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+          }
+        </select>
+        <span class="text-xs font-normal leading-relaxed text-tenue">
+          {{ opcionActual().detalle }}
+        </span>
+      </label>
+
+      @if (requiereIndicador()) {
+        <label class="campo-etiqueta">
+          <span>Indicador</span>
+          <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+            @for (opcion of indicadores(); track opcion.codigo) {
+              <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+            }
+          </select>
+          <span class="text-xs font-normal leading-relaxed text-tenue">
+            {{ indicador()?.nombre }}
+          </span>
+        </label>
+      } @else {
+        <div class="flex flex-col justify-end">
+          <p
+            class="rounded-lg border border-borde bg-papel px-3 py-2.5 text-xs leading-relaxed text-tenue"
+          >
+            Este archivo incluye todos los pares de tipo de cambio e IPC y todos los rezagos
+            disponibles.
+          </p>
+        </div>
+      }
+    </div>
+
+    <div
+      class="mt-6 flex flex-col gap-4 border-t border-borde/80 pt-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p class="text-sm leading-relaxed text-tenue" aria-live="polite">
+        <span class="font-semibold text-tinta tnum">{{ filas().length }}</span>
+        registros disponibles
+        <span aria-hidden="true">·</span>
+        <span class="font-mono text-xs text-tenue">{{ nombreArchivo() }}</span>
+      </p>
+      <button
+        type="button"
+        class="boton-primario disabled:cursor-not-allowed"
+        [disabled]="filas().length === 0"
+        (click)="descargar()"
+      >
+        Descargar CSV
+      </button>
+    </div>
+  </div>
+
+  <figure class="panel overflow-hidden" aria-labelledby="tabla-vista-previa">
+    <figcaption
+      class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+    >
+      <div>
+        <p class="font-display text-sm italic text-oro">Vista previa</p>
+        <h2 id="tabla-vista-previa" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+          Primeras filas del conjunto
+        </h2>
+        <p class="text-sm text-tenue">
+          Revisa las columnas antes de descargar. El archivo incluye todas las filas, no solo estas
+          cinco.
+        </p>
+      </div>
+
+      <app-ficha titulo="Sobre el archivo">
+        <p class="text-sm leading-relaxed text-tenue">
+          Los valores numéricos se exportan tal como los entrega el pipeline, sin redondeos
+          adicionales. El archivo incluye una marca de codificación para que los acentos se vean
+          bien en Excel.
+        </p>
+      </app-ficha>
+    </figcaption>
+
+    @if (vistaPrevia().length > 0) {
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Vista previa de los datos que se van a descargar"
+      >
+        <table class="tabla">
+          <caption class="sr-only">
+            Primeras cinco filas de
+            {{
+              opcionActual().etiqueta
+            }}
+            para
+            {{
+              indicador()?.etiqueta
+            }}
+          </caption>
+          <thead>
+            <tr>
+              @for (columna of columnas(); track columna) {
+                <th scope="col">{{ columna }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of vistaPrevia(); track $index) {
+              <tr>
+                @for (columna of columnas(); track columna) {
+                  <td>{{ valorVista(fila[columna]) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="px-5 py-12 text-center text-sm text-tenue sm:px-6">
+        No hay datos para este conjunto. Prueba con otro conjunto o indicador.
+      </p>
+    }
+  </figure>
+</section>

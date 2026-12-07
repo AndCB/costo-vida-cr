@@ -1,0 +1,170 @@
+<section class="space-y-8" aria-labelledby="titulo-variaciones">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-3xl">
+      <p class="font-display text-sm italic text-oro">Variaciones</p>
+      <h1
+        id="titulo-variaciones"
+        class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+      >
+        Resumen de variaciones
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-tenue">
+        Una lectura rápida de cuánto cambió el indicador en el último mes, frente al mismo mes del
+        año anterior y en lo que va del año.
+      </p>
+    </div>
+
+    <label class="campo-etiqueta w-full lg:w-64">
+      <span>Indicador</span>
+      <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+        @for (opcion of indicadores(); track opcion.codigo) {
+          <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  <div class="panel grid gap-px overflow-hidden bg-borde sm:grid-cols-2 lg:grid-cols-4">
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Valor más reciente</h2>
+      @if (ultimo(); as fila) {
+        <p class="mt-2 font-display text-3xl font-semibold tnum">
+          {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+        </p>
+        <p class="mt-1 text-xs text-tenue">
+          {{ formatearMes(fila.mes) }} · {{ indicador()?.etiqueta }}
+        </p>
+      } @else {
+        <p class="mt-2 font-display text-3xl font-semibold text-tenue">Sin dato</p>
+      }
+    </article>
+
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Variación mensual</h2>
+      <p
+        class="mt-2 font-display text-3xl font-semibold tnum"
+        [class.text-sube]="(ultimo()?.var_mensual_pct ?? 0) > 0"
+        [class.text-baja]="(ultimo()?.var_mensual_pct ?? 0) < 0"
+      >
+        {{ formatearPorcentaje(ultimo()?.var_mensual_pct) }}
+      </p>
+      <p class="mt-1 text-xs text-tenue">Contra el mes anterior</p>
+    </article>
+
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Variación interanual</h2>
+      <p
+        class="mt-2 font-display text-3xl font-semibold tnum"
+        [class.text-sube]="(ultimo()?.var_interanual_pct ?? 0) > 0"
+        [class.text-baja]="(ultimo()?.var_interanual_pct ?? 0) < 0"
+      >
+        {{ formatearPorcentaje(ultimo()?.var_interanual_pct) }}
+      </p>
+      <p class="mt-1 text-xs text-tenue">Mismo mes del año anterior</p>
+    </article>
+
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Año al año</h2>
+      <p
+        class="mt-2 font-display text-3xl font-semibold tnum"
+        [class.text-sube]="(variacionAnioAnio() ?? 0) > 0"
+        [class.text-baja]="(variacionAnioAnio() ?? 0) < 0"
+      >
+        {{ formatearPorcentaje(variacionAnioAnio()) }}
+      </p>
+      <p class="mt-1 text-xs text-tenue">
+        @if (anioBase(); as anio) {
+          Acumulado desde diciembre {{ anio }}
+        } @else {
+          Sin referencia anual
+        }
+      </p>
+    </article>
+  </div>
+
+  <figure class="panel overflow-hidden" aria-labelledby="tabla-recientes">
+    <figcaption
+      class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+    >
+      <div>
+        <p class="font-display text-sm italic text-oro">Tabla 1</p>
+        <h2 id="tabla-recientes" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+          Meses recientes
+        </h2>
+        <p class="text-sm text-tenue">{{ indicador()?.etiqueta }}</p>
+      </div>
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <p class="text-xs text-tenue">
+          Últimos {{ recientes().length }} meses, del más nuevo al más viejo
+        </p>
+        <app-ficha titulo="Cómo leer esta tabla">
+          <div class="space-y-3">
+            <p class="text-sm leading-relaxed text-tenue">
+              La variación mensual compara un mes con el anterior. La interanual lo compara con el
+              mismo mes del año pasado, así que elimina los cambios propios de la temporada. Un
+              valor positivo significa que el indicador subió; uno negativo, que bajó.
+            </p>
+            <p class="text-xs leading-relaxed text-tenue">
+              La variación año al año compara el último valor disponible con diciembre del año
+              anterior. Todos los cálculos usan el promedio mensual, no los datos diarios.
+            </p>
+          </div>
+        </app-ficha>
+      </div>
+    </figcaption>
+
+    @if (recientes().length > 0) {
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla de variaciones mensuales e interanuales"
+      >
+        <table class="tabla">
+          <caption class="sr-only">
+            Variaciones recientes de
+            {{
+              indicador()?.etiqueta
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Mes</th>
+              <th scope="col" class="num">Valor</th>
+              <th scope="col" class="num">Var. mensual</th>
+              <th scope="col" class="num">Var. interanual</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of recientes(); track fila.mes) {
+              <tr>
+                <th scope="row" class="font-medium">{{ formatearMes(fila.mes) }}</th>
+                <td class="num">
+                  {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+                </td>
+                <td
+                  class="num font-medium"
+                  [class.text-sube]="(fila.var_mensual_pct ?? 0) > 0"
+                  [class.text-baja]="(fila.var_mensual_pct ?? 0) < 0"
+                >
+                  {{ formatearPorcentaje(fila.var_mensual_pct) }}
+                </td>
+                <td
+                  class="num font-medium"
+                  [class.text-sube]="(fila.var_interanual_pct ?? 0) > 0"
+                  [class.text-baja]="(fila.var_interanual_pct ?? 0) < 0"
+                >
+                  {{ formatearPorcentaje(fila.var_interanual_pct) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="px-5 py-12 text-center text-sm text-tenue sm:px-6">
+        No hay datos para este indicador. Elige otro indicador para ver sus variaciones.
+      </p>
+    }
+  </figure>
+</section>

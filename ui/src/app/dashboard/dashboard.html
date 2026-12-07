@@ -1,0 +1,244 @@
+<section class="space-y-8" aria-labelledby="titulo-panel">
+  <header class="max-w-3xl">
+    <p class="font-display text-sm italic text-oro">Informe mensual</p>
+    <h1
+      id="titulo-panel"
+      class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+    >
+      Tipo de cambio y costo de vida
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-tenue">
+      Dos señales para entender el bolsillo: cuántos colones cuesta un dólar y cómo se mueven los
+      precios de la canasta. Cada valor es el promedio de los días hábiles del mes.
+    </p>
+  </header>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <article
+      class="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-verde-oscuro p-6 text-papel sm:p-8"
+    >
+      <span aria-hidden="true" class="absolute -right-2 -top-4 font-display text-8xl text-papel/10">
+        ₡
+      </span>
+      <div>
+        <p class="text-sm font-medium text-papel/80">Último dato disponible</p>
+        @if (ultimo(); as fila) {
+          <p class="mt-3 font-display text-4xl font-semibold leading-none tnum sm:text-5xl">
+            {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+          </p>
+          <p class="mt-3 text-sm text-papel/85">
+            {{ formatearMes(fila.mes) }} · {{ indicador()?.etiqueta }}
+          </p>
+        } @else {
+          <p class="mt-3 font-display text-4xl font-semibold text-papel/60 sm:text-5xl">Sin dato</p>
+          <p class="mt-3 text-sm text-papel/85">Todavía no hay meses cargados.</p>
+        }
+      </div>
+      @if (rango().min) {
+        <p class="mt-8 border-t border-papel/15 pt-3 text-xs leading-relaxed text-papel/70">
+          Serie disponible de {{ formatearMes(rango().min).toLowerCase() }} a
+          {{ formatearMes(rango().max).toLowerCase() }}.
+        </p>
+      }
+    </article>
+
+    <div class="panel p-5 sm:p-6">
+      <h2 class="font-display text-lg font-semibold text-tinta">Resumen del rango</h2>
+      <dl class="mt-1 divide-y divide-borde/80">
+        <div class="flex items-baseline justify-between gap-4 py-3.5">
+          <dt class="text-sm text-tenue">Variación mensual</dt>
+          <dd
+            class="text-lg font-semibold tnum"
+            [class.text-sube]="(variacionMensual() ?? 0) > 0"
+            [class.text-baja]="(variacionMensual() ?? 0) < 0"
+          >
+            {{ formatearPorcentaje(variacionMensual()) }}
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 py-3.5">
+          <dt class="text-sm text-tenue">Máximo del rango</dt>
+          <dd class="text-right">
+            @if (maximo(); as fila) {
+              <span class="block text-lg font-semibold tnum">
+                {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+              </span>
+              <span class="block text-xs text-tenue">{{ formatearMes(fila.mes) }}</span>
+            } @else {
+              <span class="text-lg font-semibold text-tenue">Sin dato</span>
+            }
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 py-3.5">
+          <dt class="text-sm text-tenue">Mínimo del rango</dt>
+          <dd class="text-right">
+            @if (minimo(); as fila) {
+              <span class="block text-lg font-semibold tnum">
+                {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+              </span>
+              <span class="block text-xs text-tenue">{{ formatearMes(fila.mes) }}</span>
+            } @else {
+              <span class="text-lg font-semibold text-tenue">Sin dato</span>
+            }
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-2 text-xs leading-relaxed text-tenue">
+        La variación mensual compara el último mes con el mes anterior.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel p-5 sm:p-6">
+    <h2 class="font-display text-lg font-semibold text-tinta">Elige qué mirar</h2>
+    <p class="mt-1 text-sm leading-relaxed text-tenue">
+      Cambia el indicador o ajusta el rango de meses. La gráfica se actualiza al instante.
+    </p>
+
+    <div
+      class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))_auto]"
+    >
+      <label class="campo-etiqueta lg:col-span-1">
+        <span>Indicador</span>
+        <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+          @for (opcion of indicadores(); track opcion.codigo) {
+            <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo-etiqueta">
+        <span>Desde</span>
+        <input
+          type="month"
+          class="campo"
+          [min]="rango().min.slice(0, 7)"
+          [max]="rango().max.slice(0, 7)"
+          [value]="desde()"
+          (change)="cambiarDesde($event)"
+        />
+      </label>
+
+      <label class="campo-etiqueta">
+        <span>Hasta</span>
+        <input
+          type="month"
+          class="campo"
+          [min]="rango().min.slice(0, 7)"
+          [max]="rango().max.slice(0, 7)"
+          [value]="hasta()"
+          (change)="cambiarHasta($event)"
+        />
+      </label>
+
+      <button type="button" class="boton-secundario" (click)="limpiarRango()">
+        Restablecer rango
+      </button>
+    </div>
+
+    @if (rango().min) {
+      <p class="mt-3 text-xs text-tenue">
+        Rango disponible: {{ formatearMes(rango().min).toLowerCase() }} a
+        {{ formatearMes(rango().max).toLowerCase() }}.
+      </p>
+    }
+  </div>
+
+  <figure class="panel overflow-hidden" aria-labelledby="grafica-evolucion">
+    <figcaption
+      class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+    >
+      <div>
+        <p class="font-display text-sm italic text-oro">Fig. 1</p>
+        <h2 id="grafica-evolucion" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+          Evolución mensual
+        </h2>
+        <p class="text-sm text-tenue">{{ indicador()?.etiqueta }}</p>
+      </div>
+
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <p class="text-xs text-tenue" aria-live="polite">
+          {{ filtrados().length }} meses en el rango seleccionado
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <app-ficha titulo="Cómo leer esta gráfica">
+            <div class="space-y-3">
+              @if (indicador()?.esIpc) {
+                <p class="text-sm leading-relaxed text-tenue">
+                  Cada punto es el promedio de precios de un mes. Si la línea sube, los precios
+                  fueron mayores que el mes anterior; si baja, hubo una caída. Una subida sostenida
+                  durante varios meses es lo que normalmente asociamos con inflación.
+                </p>
+              } @else {
+                <p class="text-sm leading-relaxed text-tenue">
+                  Cada punto es el promedio del tipo de cambio de un mes, en colones por dólar. Si
+                  la línea sube, el dólar se encareció: hacen falta más colones para comprar uno. Si
+                  baja, el colón se fortaleció frente al dólar.
+                </p>
+              }
+              <p class="text-sm leading-relaxed text-tenue">
+                Pasa el cursor o toca la línea para ver el valor exacto de cada mes. La tabla
+                contiene los mismos datos si prefieres leerlos uno por uno.
+              </p>
+            </div>
+          </app-ficha>
+
+          <app-ficha titulo="Ver los datos como tabla" variante="datos">
+            <div
+              class="tabla-scroll rounded-lg border border-borde"
+              tabindex="0"
+              role="region"
+              aria-label="Datos mensuales de la gráfica de evolución"
+            >
+              <table class="tabla">
+                <caption class="sr-only">
+                  Valores mensuales de
+                  {{
+                    indicador()?.etiqueta
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mes</th>
+                    <th scope="col" class="num">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of filtrados(); track fila.mes) {
+                    <tr>
+                      <td>{{ formatearMes(fila.mes) }}</td>
+                      <td class="num">
+                        {{ formatearValor(fila.valor, codigo(), indicador()?.nombre) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </app-ficha>
+        </div>
+      </div>
+    </figcaption>
+
+    <div class="min-w-0 px-2 py-4 sm:px-4">
+      @if (filtrados().length > 0) {
+        <apx-chart
+          [series]="serieGrafica()"
+          [chart]="chart"
+          [xaxis]="opcionesX()"
+          [yaxis]="opcionesY()"
+          [tooltip]="opcionesTooltip()"
+          [stroke]="stroke"
+          [markers]="markers"
+          [grid]="grid"
+          [dataLabels]="dataLabels"
+          [colors]="colors"
+          [noData]="noData"
+        />
+      } @else {
+        <p class="rounded-lg bg-papel px-4 py-12 text-center text-sm text-tenue">
+          No hay datos en este rango. Prueba con otro indicador o restablece el rango.
+        </p>
+      }
+    </div>
+  </figure>
+</section>

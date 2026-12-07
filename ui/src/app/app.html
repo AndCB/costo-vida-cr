@@ -1,0 +1,76 @@
+<a
+  href="#contenido"
+  class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-verde-oscuro focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-papel focus:shadow-lg"
+>
+  Saltar al contenido principal
+</a>
+
+<div class="flex min-h-dvh flex-col">
+  <header class="sticky top-0 z-20 border-b border-borde bg-papel/95 backdrop-blur">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <a routerLink="/" class="group flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-verde font-display text-xl font-semibold text-verde ring-1 ring-inset ring-verde/25"
+          >
+            ₡
+          </span>
+          <span class="min-w-0">
+            <span
+              class="block font-display text-lg font-semibold leading-tight tracking-tight text-tinta sm:text-xl"
+            >
+              Costo de vida y tipo de cambio
+            </span>
+            <span class="mt-0.5 block text-xs font-medium text-tenue">
+              Informe mensual · Costa Rica · datos del BCCR
+            </span>
+          </span>
+        </a>
+
+        <nav
+          class="-mx-1 flex flex-wrap gap-x-1 gap-y-0.5 text-sm font-medium"
+          aria-label="Secciones del informe"
+        >
+          @for (enlace of enlaces; track enlace.ruta) {
+            <a
+              [routerLink]="enlace.ruta"
+              routerLinkActive="activo"
+              [routerLinkActiveOptions]="{ exact: enlace.ruta === '/' }"
+              ariaCurrentWhenActive="page"
+              class="nav-enlace shrink-0 rounded-t-md border-b-2 border-transparent px-3 py-2 text-tenue transition hover:border-borde hover:text-tinta"
+            >
+              {{ enlace.texto }}
+            </a>
+          }
+        </nav>
+      </div>
+    </div>
+    <div aria-hidden="true" class="border-t border-verde/15">
+      <div class="h-0.5 bg-oro/60"></div>
+    </div>
+  </header>
+
+  <main
+    id="contenido"
+    tabindex="-1"
+    class="mx-auto w-full max-w-6xl flex-1 px-5 py-8 focus:outline-none sm:px-8 sm:py-12"
+  >
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-borde bg-papel-claro">
+    <div
+      class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-xs leading-relaxed text-tenue sm:px-8 md:flex-row md:items-center md:justify-between"
+    >
+      <p class="max-w-xl">
+        Fuente: Banco Central de Costa Rica (BCCR) e Instituto Nacional de Estadística y Censos
+        (INEC). Las cifras corresponden a promedios mensuales.
+      </p>
+      <p>
+        Datos actualizados:
+        <span class="font-medium text-tinta">{{ actualizado() }}</span>
+      </p>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,252 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-papel: #edf1ec;
+  --color-papel-claro: #f8faf6;
+  --color-tinta: #12241f;
+  --color-tenue: #4b6159;
+  --color-verde: #0c5c4b;
+  --color-verde-oscuro: #073b31;
+  --color-oro: #8a6415;
+  --color-borde: #cfdcd3;
+  --color-sube: #0a6b4c;
+  --color-baja: #a3342a;
+
+  --font-sans:
+    'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  --font-display: 'IBM Plex Serif', ui-serif, Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #cfe3d8;
+    color: var(--color-verde-oscuro);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-oro);
+    outline-offset: 2px;
+  }
+
+  /* Clear sticky header when a skip link or anchor moves focus. */
+  :target {
+    scroll-margin-top: 7rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .panel {
+    border: 1px solid var(--color-borde);
+    border-radius: 1rem;
+    background-color: var(--color-papel-claro);
+    box-shadow: 0 1px 0 rgb(18 36 31 / 0.04);
+  }
+
+  .campo-etiqueta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-tinta);
+  }
+
+  .campo {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid #b4c8bc;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-tinta);
+    box-shadow: 0 1px 1px rgb(18 36 31 / 0.03);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .campo:hover {
+    border-color: #8fae9c;
+  }
+
+  .campo:focus {
+    border-color: var(--color-verde);
+    box-shadow: 0 0 0 3px rgb(12 92 75 / 0.14);
+  }
+
+  .boton-primario,
+  .boton-secundario {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 0.5rem;
+    padding: 0.6rem 1.05rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .boton-primario {
+    border: 1px solid var(--color-verde);
+    background-color: var(--color-verde);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(18 36 31 / 0.12);
+  }
+
+  .boton-primario:hover {
+    background-color: var(--color-verde-oscuro);
+    border-color: var(--color-verde-oscuro);
+  }
+
+  .boton-primario:disabled {
+    cursor: not-allowed;
+    border-color: #c3d1c8;
+    background-color: #c3d1c8;
+    color: #5f7268;
+    box-shadow: none;
+  }
+
+  .boton-secundario {
+    border: 1px solid #b4c8bc;
+    background-color: #fff;
+    color: var(--color-tinta);
+    box-shadow: 0 1px 1px rgb(18 36 31 / 0.03);
+  }
+
+  .boton-secundario:hover {
+    background-color: #eef4ef;
+    border-color: #8fae9c;
+  }
+
+  .tabla-scroll {
+    overflow-x: auto;
+  }
+
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--color-tinta);
+    font-size: 0.875rem;
+  }
+
+  .tabla thead {
+    background-color: #eff4ef;
+  }
+
+  .tabla thead th {
+    border-bottom: 1px solid var(--color-borde);
+    padding: 0.7rem 1rem;
+    color: var(--color-tenue);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .tabla tbody th {
+    border-bottom: 1px solid #e2eae4;
+    padding: 0.7rem 1rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .tabla td {
+    border-bottom: 1px solid #e2eae4;
+    padding: 0.7rem 1rem;
+    white-space: nowrap;
+  }
+
+  .tabla tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .tabla tbody tr:hover {
+    background-color: #f2f7f3;
+  }
+
+  .tabla .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cifra {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+html.ficha-abierta {
+  overflow: hidden;
+}
+
+/* Tables live inside projected content, so these rules must stay global. */
+.ficha-cuerpo .tabla td,
+.ficha-cuerpo .tabla th {
+  padding: 0.5rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.ficha-cuerpo .tabla-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #8fae9c #e7efe8;
+}
+
+.ficha-cuerpo .tabla-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+
+.ficha-cuerpo .tabla-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: #8fae9c;
+}
+
+.ficha-cuerpo .tabla-scroll::-webkit-scrollbar-track {
+  background-color: #e7efe8;
+}
+
+/* Kept outside Tailwind layers so the active state reliably beats border-transparent. */
+.nav-enlace.activo {
+  border-bottom-color: var(--color-oro);
+  color: var(--color-tinta);
+}

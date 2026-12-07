@@ -1,0 +1,174 @@
+<section class="space-y-8" aria-labelledby="titulo-correlacion">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-3xl">
+      <p class="font-display text-sm italic text-oro">Correlación</p>
+      <h1
+        id="titulo-correlacion"
+        class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+      >
+        Tipo de cambio e IPC
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-tenue">
+        ¿Se mueven juntos el dólar y los precios? Esta vista compara sus variaciones mensuales y
+        prueba distintos rezagos de tiempo entre ambos.
+      </p>
+    </div>
+
+    @if (pares().length > 0) {
+      <label class="campo-etiqueta w-full lg:w-64">
+        <span>Tipo de cambio</span>
+        <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+          @for (opcion of pares(); track opcion.codigo) {
+            <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+          }
+        </select>
+      </label>
+    }
+  </header>
+
+  @if (hayDatos()) {
+    <figure class="panel overflow-hidden" aria-labelledby="grafica-correlacion">
+      <figcaption
+        class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+      >
+        <div>
+          <p class="font-display text-sm italic text-oro">Fig. 1</p>
+          <h2 id="grafica-correlacion" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+            Correlación por rezago
+          </h2>
+          <p class="text-sm text-tenue">{{ par()?.etiqueta }} contra IPC</p>
+        </div>
+
+        <app-ficha titulo="Cómo leer esta gráfica">
+          <div class="space-y-3">
+            <p class="text-sm leading-relaxed text-tenue">
+              Cada barra mide qué tan sincronizadas están las variaciones del tipo de cambio y del
+              IPC. El coeficiente va de −1 a +1:
+            </p>
+            <ul class="space-y-2 text-sm leading-relaxed text-tenue">
+              <li>
+                <span class="font-semibold text-tinta">Cerca de +1:</span> tienden a moverse en la
+                misma dirección.
+              </li>
+              <li>
+                <span class="font-semibold text-tinta">Cerca de −1:</span> tienden a moverse en
+                direcciones opuestas.
+              </li>
+              <li>
+                <span class="font-semibold text-tinta">Cerca de 0:</span> no hay una relación clara.
+              </li>
+            </ul>
+            <p class="text-sm leading-relaxed text-tenue">
+              El eje horizontal es el rezago: 0 compara el mismo mes; 3 compara el tipo de cambio de
+              un mes con el IPC tres meses después. Barras verdes son positivas y rojas, negativas.
+            </p>
+            @if (rezagoMasFuerte(); as mejor) {
+              <p
+                class="rounded-lg border border-borde bg-papel px-3 py-2.5 text-sm leading-relaxed text-tenue"
+              >
+                <span class="font-semibold text-tinta">En estos datos:</span> la asociación más alta
+                aparece con un rezago de {{ mejor.rezago_meses }} meses ({{
+                  formatearNumero(mejor.correlacion, 2)
+                }}), y sigue siendo {{ fuerzaCorrelacion(mejor.correlacion).toLowerCase() }}.
+              </p>
+            }
+          </div>
+        </app-ficha>
+      </figcaption>
+
+      <div class="min-w-0 px-2 py-4 sm:px-4">
+        <apx-chart
+          [series]="serieGrafica()"
+          [chart]="chart"
+          [xaxis]="opcionesX()"
+          [yaxis]="opcionesY"
+          [tooltip]="tooltip"
+          [plotOptions]="plotOptions"
+          [dataLabels]="dataLabels"
+          [grid]="grid"
+          [colors]="coloresBarras()"
+          [legend]="sinLeyenda"
+          [noData]="noData"
+        />
+      </div>
+    </figure>
+
+    <figure class="panel overflow-hidden" aria-labelledby="tabla-correlacion">
+      <figcaption
+        class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+      >
+        <div>
+          <p class="font-display text-sm italic text-oro">Tabla 1</p>
+          <h2 id="tabla-correlacion" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+            Detalle por rezago
+          </h2>
+          <p class="text-sm text-tenue">
+            El rezago k compara la variación del tipo de cambio en el mes t con la del IPC en el mes
+            t + k.
+          </p>
+        </div>
+
+        <app-ficha titulo="Cómo leer esta tabla">
+          <p class="text-sm leading-relaxed text-tenue">
+            «Observaciones» indica con cuántos meses se calculó cada coeficiente: mientras más alto,
+            más confiable es la estimación. La «Fuerza» traduce el número a palabras: fuerte (0,7 o
+            más), moderada (0,4 a 0,7) o débil (menos de 0,4), sin importar el signo.
+          </p>
+        </app-ficha>
+      </figcaption>
+
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla de correlación por rezago"
+      >
+        <table class="tabla">
+          <caption class="sr-only">
+            Correlación entre
+            {{
+              par()?.etiqueta
+            }}
+            e IPC por rezago
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Rezago (meses)</th>
+              <th scope="col" class="num">Observaciones</th>
+              <th scope="col" class="num">Correlación</th>
+              <th scope="col" class="num">Fuerza</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.rezago_meses) {
+              <tr>
+                <th scope="row" class="font-medium">{{ fila.rezago_meses }}</th>
+                <td class="num">{{ fila.n_observaciones }}</td>
+                <td class="num font-semibold">
+                  {{ formatearNumero(fila.correlacion, 2) }}
+                </td>
+                <td class="num">{{ fuerzaCorrelacion(fila.correlacion) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <p
+      class="rounded-xl border border-oro/35 bg-oro/5 px-4 py-3 text-sm leading-relaxed text-tinta"
+    >
+      <span class="font-semibold">Importante:</span> la correlación no implica causalidad. Que dos
+      series se muevan juntas no significa que una cause a la otra; puede haber otros factores
+      comunes.
+    </p>
+  } @else {
+    <div class="panel px-5 py-12 text-center">
+      <p class="font-display text-lg font-semibold text-tinta">Sin datos de correlación</p>
+      <p class="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-tenue">
+        La correlación se calcula cuando el pipeline incluye un indicador de IPC. Ejecuta el
+        pipeline para regenerar los datos y vuelve a cargar esta página.
+      </p>
+    </div>
+  }
+</section>

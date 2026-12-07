@@ -1,0 +1,159 @@
+<section class="space-y-8" aria-labelledby="titulo-anomalias">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-3xl">
+      <p class="font-display text-sm italic text-oro">Cambios significativos</p>
+      <h1
+        id="titulo-anomalias"
+        class="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-tinta sm:text-4xl"
+      >
+        Variaciones fuera de lo normal
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-tenue">
+        Meses en los que el indicador se movió bastante más —o bastante menos— de lo que suele
+        moverse. Sirven para detectar sorpresas que valga la pena revisar con calma.
+      </p>
+    </div>
+
+    <label class="campo-etiqueta w-full lg:w-64">
+      <span>Indicador</span>
+      <select class="campo" [value]="codigo()" (change)="cambiarIndicador($event)">
+        @for (opcion of indicadores(); track opcion.codigo) {
+          <option [value]="opcion.codigo">{{ opcion.etiqueta }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  <div class="panel grid gap-px overflow-hidden bg-borde sm:grid-cols-3">
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Meses marcados</h2>
+      <p class="mt-2 font-display text-3xl font-semibold text-baja tnum">
+        {{ marcadas().length }}
+      </p>
+      <p class="mt-1 text-xs text-tenue">De {{ evaluadas() }} meses evaluados</p>
+    </article>
+
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Umbral de puntaje z</h2>
+      <p class="mt-2 font-display text-3xl font-semibold tnum">
+        ±{{ formatearNumero(umbral(), 1) }}
+      </p>
+      <p class="mt-1 text-xs text-tenue">Se marca si el valor absoluto de z supera el umbral</p>
+    </article>
+
+    <article class="bg-papel-claro p-5 sm:p-6">
+      <h2 class="text-sm text-tenue">Ventana de referencia</h2>
+      <p class="mt-2 font-display text-3xl font-semibold tnum">{{ ventana() }} meses</p>
+      <p class="mt-1 text-xs text-tenue">
+        @if (sinEvaluar() > 0) {
+          {{ sinEvaluar() }} meses sin ventana completa
+        } @else {
+          Todos los meses tienen ventana completa
+        }
+      </p>
+    </article>
+  </div>
+
+  <figure class="panel overflow-hidden" aria-labelledby="tabla-anomalias">
+    <figcaption
+      class="flex flex-col gap-3 border-b border-borde/80 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+    >
+      <div>
+        <p class="font-display text-sm italic text-oro">Tabla 1</p>
+        <h2 id="tabla-anomalias" class="mt-0.5 font-display text-xl font-semibold text-tinta">
+          Meses fuera del rango normal
+        </h2>
+        <p class="text-sm text-tenue">{{ indicador()?.etiqueta }}</p>
+      </div>
+
+      <div class="flex flex-col items-start gap-2 sm:items-end">
+        <p class="text-xs text-tenue">
+          El resto de los meses evaluados se encuentra dentro del rango normal.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <app-ficha titulo="Cómo se decide qué es normal">
+            <div class="space-y-2">
+              <p class="text-sm leading-relaxed text-tenue">
+                Se mira cómo varió el indicador en los {{ ventana() }} meses anteriores y se calcula
+                un promedio y una dispersión típica. El puntaje z dice a cuántas dispersiones del
+                promedio quedó el mes. Valores cerca de 0 son normales; valores de +2 o −2 ya son
+                poco frecuentes.
+              </p>
+              <p class="text-xs leading-relaxed text-tenue">
+                <span class="font-semibold text-verde-oscuro">Detalle técnico:</span>
+                {{ criterio() }}
+              </p>
+            </div>
+          </app-ficha>
+
+          <app-ficha titulo="Cómo leer esta tabla">
+            <div class="space-y-3">
+              <p class="text-sm leading-relaxed text-tenue">
+                La columna «Variación» es el cambio porcentual del mes. «Media 24m» y «Desv.
+                estándar» son el promedio y la dispersión de los meses anteriores usados como
+                referencia. Un puntaje z de +2,5 indica una variación muy por encima de lo habitual;
+                uno de −2,5, muy por debajo.
+              </p>
+              <p class="text-xs leading-relaxed text-tenue">
+                Un puntaje z positivo indica una variación mayor que el promedio de la ventana; uno
+                negativo indica una variación menor. Los meses sin puntaje z no se evaluaron porque
+                la ventana de {{ ventana() }} meses aún no estaba completa.
+              </p>
+            </div>
+          </app-ficha>
+        </div>
+      </div>
+    </figcaption>
+
+    @if (marcadas().length > 0) {
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla de meses con variaciones fuera de lo normal"
+      >
+        <table class="tabla">
+          <caption class="sr-only">
+            Meses fuera del rango normal de
+            {{
+              indicador()?.etiqueta
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Mes</th>
+              <th scope="col">Indicador</th>
+              <th scope="col" class="num">Variación</th>
+              <th scope="col" class="num">Media 24m</th>
+              <th scope="col" class="num">Desv. estándar</th>
+              <th scope="col" class="num">Puntaje z</th>
+              <th scope="col" class="num">Umbral</th>
+              <th scope="col" class="num">Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of marcadas(); track fila.mes) {
+              <tr>
+                <th scope="row" class="font-medium">{{ formatearMes(fila.mes) }}</th>
+                <td>{{ indicador()?.etiqueta }}</td>
+                <td class="num">{{ formatearPorcentaje(fila.valor) }}</td>
+                <td class="num">{{ formatearPorcentaje(fila.media_24m) }}</td>
+                <td class="num">{{ formatearNumero(fila.desv_std_24m, 2) }}</td>
+                <td class="num font-semibold text-baja">
+                  {{ formatearNumero(fila.puntaje_z ?? 0, 2) }}
+                </td>
+                <td class="num">±{{ formatearNumero(fila.umbral, 1) }}</td>
+                <td class="num">{{ fila.observaciones_ventana }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="px-5 py-12 text-center text-sm text-tenue sm:px-6">
+        No se encontraron meses fuera del rango normal para este indicador. Eso también es
+        informativo: el comportamiento fue estable en todo el período.
+      </p>
+    }
+  </figure>
+</section>
