@@ -1,6 +1,8 @@
 name: Actualizar datos y publicar
 
 on:
+  push:
+    branches: [master]
   schedule:
     # Primer día de cada mes a las 08:00 UTC.
     - cron: '0 8 1 * *'
@@ -69,7 +71,19 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
+      - name: Comprobar si GitHub Pages está habilitado
+        id: pages-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" > /dev/null 2>&1; then
+            echo "habilitado=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "habilitado=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configurar GitHub Pages
+        if: steps.pages-check.outputs.habilitado == 'true'
         id: pages
         uses: actions/configure-pages@v5
 
@@ -80,7 +94,7 @@ jobs:
       - name: Construir sitio
         working-directory: ui
         env:
-          BASE_HREF: ${{ steps.pages.outputs.base_path }}/
+          BASE_HREF: ${{ steps.pages.outputs.base_path || '' }}/
         run: npm run build -- --base-href "$BASE_HREF"
 
       - name: Crear respaldo para rutas del cliente
@@ -88,10 +102,26 @@ jobs:
         run: cp dist/ui/browser/index.html dist/ui/browser/404.html
 
       - name: Preparar artefacto de Pages
+        if: steps.pages-check.outputs.habilitado == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ui/dist/ui/browser
 
       - name: Desplegar en GitHub Pages
+        if: steps.pages-check.outputs.habilitado == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Aviso si GitHub Pages no está habilitado
+        if: steps.pages-check.outputs.habilitado != 'true'
+        run: |
+          echo "::warning title=GitHub Pages no está habilitado::Activa Settings → Pages → Build and deployment → Source: GitHub Actions y vuelve a ejecutar el workflow para publicar el sitio."
+          {
+            echo "### El sitio se construyó, pero no se publicó"
+            echo ""
+            echo "GitHub Pages aún no está habilitado en este repositorio. Para publicar:"
+            echo ""
+            echo "1. Abre **Settings → Pages**."
+            echo "2. En **Build and deployment → Source**, elige **GitHub Actions**."
+            echo "3. Vuelve a ejecutar este workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
