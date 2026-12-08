@@ -8,6 +8,8 @@ Los datos se generan con un pipeline de Python a partir de la API del Banco
 Central de Costa Rica (BCCR) y se publican como JSON dentro del sitio de Angular.
 No hay backend ni llamadas a la API desde el navegador.
 
+**Vista en vivo:** <https://andcb.github.io/costo-vida-cr/>
+
 ## Estructura
 
 ```
@@ -89,14 +91,22 @@ Secciones de la aplicación:
 
 ## Actualización automática
 
-El flujo `.github/workflows/monthly.yml` se ejecuta el primer día de cada mes y
-también de forma manual. Descarga los datos, construye el sitio y lo publica en
-GitHub Pages.
+El flujo `.github/workflows/monthly.yml` se ejecuta al hacer push a `master`, el
+primer día de cada mes y también de forma manual. Descarga los datos, construye
+el sitio y, si GitHub Pages está habilitado, lo publica en
+<https://andcb.github.io/costo-vida-cr/>.
 
 Configuración necesaria en GitHub:
 
 1. Agregar el secreto `BCCR_TOKEN`.
-2. Habilitar GitHub Pages con origen "GitHub Actions".
+2. Abrir **Settings → Pages** y elegir **GitHub Actions** como
+   **Build and deployment → Source**. Este paso se hace una sola vez.
+3. Volver a ejecutar el workflow desde **Actions → Actualizar datos y publicar →
+   Run workflow**.
+
+Si Pages todavía no está habilitado, el workflow igual construye el sitio y
+termina correctamente, pero omite la publicación y deja un aviso en el resumen
+de la ejecución.
 
 El directorio `data/` y `ui/src/assets/data/` no se versionan. Los JSON se
 generan durante el flujo y se incluyen únicamente en el sitio compilado.
